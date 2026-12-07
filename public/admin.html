@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Dashboard | WASESO WEB STUDIO</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090914;color:#f5f3ff;font-family:Arial,sans-serif}
+.container{width:min(1100px,94%);margin:35px auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:25px}
+h1{font-size:24px;margin:0;color:#c5a5ff}
+h2{font-size:20px}
+.muted{color:#aaa}
+.panel,.stat{background:#151528;border:1px solid #30264b;border-radius:15px;padding:20px}
+.login{max-width:420px;margin:90px auto}
+input,select,button{font:inherit;border-radius:9px;padding:12px;border:1px solid #494064}
+input{width:100%;background:#0e0e1d;color:white;margin:8px 0 14px}
+button{cursor:pointer;background:#793bea;color:white;border:0;font-weight:bold}
+button:disabled{opacity:.5;cursor:wait}
+.logout{background:#392b50}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.stat strong{display:block;font-size:27px;color:#c5a5ff;margin-top:8px}
+.orders{display:grid;gap:13px;margin-top:16px}
+.order{background:#151528;border:1px solid #30264b;border-radius:13px;padding:17px}
+.order-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.order p{margin:8px 0;line-height:1.5;overflow-wrap:anywhere}
+.status-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.status-row select{background:#0e0e1d;color:white;min-width:150px}
+.small{font-size:12px;color:#aaa}
+.error{color:#ff8585;margin-top:12px}
+.success{color:#8be6a5;margin-top:12px}
+.hidden{display:none!important}
+@media(max-width:600px){.stats{grid-template-columns:1fr}.container{margin:22px auto}.login{margin:55px auto}}
+</style>
+</head>
+<body>
+<div class="container">
+  <section class="panel login" id="loginPanel">
+    <h1>WASESO WEB STUDIO</h1>
+    <h2>Admin Login</h2>
+    <p class="muted">Masuk menggunakan akun admin Supabase.</p>
+    <form id="loginForm">
+      <label>Email admin</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label>Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button id="loginButton" type="submit" style="width:100%">Masuk Dashboard</button>
+    </form>
+    <p id="loginMessage" class="error"></p>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <header>
+      <div>
+        <h1>WASESO WEB STUDIO</h1>
+        <p class="muted">Panel pengelolaan pesanan pelanggan</p>
+      </div>
+      <button class="logout" id="logoutButton">Keluar</button>
+    </header>
+
+    <div class="stats">
+      <div class="stat">Total pesanan<strong id="totalCount">0</strong></div>
+      <div class="stat">Pesanan baru<strong id="newCount">0</strong></div>
+      <div class="stat">Selesai<strong id="doneCount">0</strong></div>
+    </div>
+
+    <div class="panel">
+      <div class="order-top">
+        <div>
+          <h2>Daftar Pesanan</h2>
+          <p class="muted">Data pesanan dari Supabase</p>
+        </div>
+        <button id="refreshButton">Muat ulang</button>
+      </div>
+      <p id="loadMessage" class="muted"></p>
+      <div id="orders" class="orders"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const SUPABASE_URL = "https://glvhwnjzulkpwzvfhrse.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Fv8D0vW_zQ9JdWfmJDXL5A_KGrljjNM";
+const ADMIN_UID = "af373ffb-44da-4e57-ae59-1af1ac0a6a34";
+
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+
+function message(element, text, type="error"){
+  element.textContent = text;
+  element.className = type;
+}
+
+function showDashboard(show){
+  $("loginPanel").classList.toggle("hidden", show);
+  $("dashboard").classList.toggle("hidden", !show);
+}
+
+async function checkAdmin(){
+  const {data, error} = await supabase.auth.getUser();
+  if(error || !data.user) {
+    showDashboard(false);
+    return false;
+  }
+  if(data.user.id !== ADMIN_UID){
+    await supabase.auth.signOut();
+    showDashboard(false);
+    message($("loginMessage"), "Akun ini tidak memiliki akses admin.");
+    return false;
+  }
+  showDashboard(true);
+  await loadOrders();
+  return true;
+}
+
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = $("loginButton");
+  button.disabled = true;
+  button.textContent = "Memeriksa...";
+  message($("loginMessage"), "");
+
+  const {error} = await supabase.auth.signInWithPassword({
+    email: $("email").value.trim(),
+    password: $("password").value
+  });
+
+  button.disabled = false;
+  button.textContent = "Masuk Dashboard";
+
+  if(error){
+    message($("loginMessage"), "Login gagal: " + error.message);
+    return;
+  }
+  $("password").value = "";
+  await checkAdmin();
+});
+
+$("logoutButton").addEventListener("click", async () => {
+  await supabase.auth.signOut();
+  showDashboard(false);
+  message($("loginMessage"), "Kamu sudah keluar.", "success");
+});
+
+$("refreshButton").addEventListener("click", loadOrders);
+
+function addText(parent, tag, value, className=""){
+  const element = document.createElement(tag);
+  element.textContent = value ?? "-";
+  if(className) element.className = className;
+  parent.appendChild(element);
+  return element;
+}
+
+async function loadOrders(){
+  const area = $("orders");
+  area.replaceChildren();
+  $("loadMessage").textContent = "Memuat pesanan...";
+
+  const {data, error} = await supabase
+    .from("pesanan_website")
+    .select("id,nama,bisnis,paket,kebutuhan,status,created_at")
+    .order("created_at", {ascending:false});
+
+  if(error){
+    $("loadMessage").textContent = "Gagal memuat: " + error.message;
+    return;
+  }
+
+  const orders = data || [];
+  $("totalCount").textContent = orders.length;
+  $("newCount").textContent = orders.filter(o => o.status === "Baru").length;
+  $("doneCount").textContent = orders.filter(o => o.status === "Selesai").length;
+  $("loadMessage").textContent = orders.length ? `${orders.length} pesanan ditemukan.` : "Belum ada pesanan.";
+
+  if(!orders.length) return;
+
+  for(const order of orders){
+    const card = document.createElement("article");
+    card.className = "order";
+
+    const top = document.createElement("div");
+    top.className = "order-top";
+    addText(top, "strong", order.nama);
+    addText(top, "span", order.status || "Baru", "small");
+    card.appendChild(top);
+
+    addText(card, "p", "Bisnis: " + order.bisnis);
+    addText(card, "p", "Paket: " + order.paket);
+    addText(card, "p", "Kebutuhan: " + order.kebutuhan);
+    addText(card, "p", "Tanggal: " + new Date(order.created_at).toLocaleString("id-ID", {timeZone:"Asia/Kuala_Lumpur"}), "small");
+
+    const row = document.createElement("div");
+    row.className = "status-row";
+
+    const select = document.createElement("select");
+    for(const status of ["Baru","Diproses","Selesai","Dibatalkan"]){
+      const option = document.createElement("option");
+      option.value = status;
+      option.textContent = status;
+      option.selected = status === (order.status || "Baru");
+      select.appendChild(option);
+    }
+
+    const save = document.createElement("button");
+    save.textContent = "Simpan Status";
+    save.addEventListener("click", async () => {
+      save.disabled = true;
+      save.textContent = "Menyimpan...";
+      const {error} = await supabase
+        .from("pesanan_website")
+        .update({status:select.value})
+        .eq("id", order.id);
+
+      if(error){
+        alert("Gagal mengubah status: " + error.message);
+      }else{
+        alert("Status pesanan berhasil diperbarui.");
+        await loadOrders();
+      }
+      save.disabled = false;
+      save.textContent = "Simpan Status";
+    });
+
+    row.append(select, save);
+    card.appendChild(row);
+    area.appendChild(card);
+  }
+}
+
+checkAdmin();
+</script>
+</body>
+</html>
