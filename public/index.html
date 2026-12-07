@@ -600,9 +600,23 @@ footer {
 </footer>
 
 
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-document.getElementById("orderForm").addEventListener("submit", function(e) {
+const SUPABASE_URL = "https://glvhwnjzulkpwzvfhrse.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Fv8D0vW_zQ9JdWfmJDXL5A_KGrljjNM";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+document.getElementById("orderForm").addEventListener("submit", async function(e) {
   e.preventDefault();
+
+  const form = this;
+  const button = form.querySelector('button[type="submit"]');
 
   const nama = document.getElementById("nama").value.trim();
   const bisnis = document.getElementById("bisnis").value.trim();
@@ -621,12 +635,46 @@ document.getElementById("orderForm").addEventListener("submit", function(e) {
     "Paket: " + paket + "\n" +
     "Kebutuhan: " + kebutuhan;
 
-  window.open(
-    "https://wa.me/6283879827083?text=" + encodeURIComponent(pesan),
-    "_blank",
-    "noopener"
-  );
+  const waUrl =
+    "https://wa.me/6283879827083?text=" +
+    encodeURIComponent(pesan);
+
+  const waWindow = window.open("about:blank", "_blank");
+
+  button.disabled = true;
+  button.textContent = "Menyimpan pesanan...";
+
+  try {
+    const { error } = await db
+      .from("pesanan_website")
+      .insert([{ nama, bisnis, paket, kebutuhan }]);
+
+    if (error) throw error;
+
+    form.reset();
+
+    if (waWindow && !waWindow.closed) {
+      waWindow.location.href = waUrl;
+    } else {
+      window.location.href = waUrl;
+    }
+
+  } catch (error) {
+    if (waWindow && !waWindow.closed) waWindow.close();
+
+    console.error("Supabase error:", error);
+
+    alert(
+      "Pesanan belum berhasil disimpan. " +
+      "Silakan coba kembali."
+    );
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Kirim Pesanan via WhatsApp ↗";
+  }
 });
 </script>
+
 \n</body>
 </html>
