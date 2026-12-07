@@ -256,7 +256,125 @@ footer {
   section {padding:65px 6%}
   .section-title {font-size:28px}
 }
-</style>
+
+/* WASESO_PREMIUM_2 */
+.nav-links {
+  flex-wrap:wrap;
+}
+
+.nav-links a {
+  transition:.2s;
+}
+
+.card, .portfolio, .faq {
+  box-shadow:0 12px 35px #00000020;
+}
+
+.order-section {
+  background:linear-gradient(145deg,#17102e,#0d0b1b);
+}
+
+.order-box {
+  max-width:650px;
+  margin:auto;
+  padding:28px;
+  text-align:left;
+  background:#19162e;
+  border:1px solid #49366c;
+  border-radius:18px;
+}
+
+.order-box label {
+  display:block;
+  margin:17px 0 8px;
+  color:#ddd5f5;
+  font-weight:bold;
+}
+
+.order-box input,
+.order-box select,
+.order-box textarea {
+  width:100%;
+  padding:14px;
+  border-radius:9px;
+  border:1px solid #49415f;
+  background:#0d0b1b;
+  color:white;
+  font:inherit;
+}
+
+.order-box textarea {
+  min-height:110px;
+  resize:vertical;
+}
+
+.order-box input:focus,
+.order-box select:focus,
+.order-box textarea:focus {
+  outline:2px solid #895cff;
+}
+
+.order-box button {
+  width:100%;
+  border:0;
+  cursor:pointer;
+  font-size:16px;
+}
+
+.wa-float {
+  position:fixed;
+  right:18px;
+  bottom:22px;
+  z-index:99;
+  padding:14px 19px;
+  background:#20c96b;
+  color:white;
+  border-radius:40px;
+  font-weight:bold;
+  box-shadow:0 5px 25px #0008;
+}
+
+.wa-float:hover {
+  transform:translateY(-4px);
+}
+
+.process-card {
+  text-align:center;
+}
+
+.process-card .symbol {
+  font-size:35px;
+}
+
+@media(max-width:600px) {
+  nav {
+    align-items:flex-start;
+    flex-direction:column;
+    gap:12px;
+  }
+
+  .nav-links {
+    width:100%;
+    overflow-x:auto;
+    flex-wrap:nowrap;
+    padding-bottom:5px;
+  }
+
+  .nav-links a {
+    white-space:nowrap;
+  }
+
+  .order-box {
+    padding:20px;
+  }
+
+  .wa-float {
+    right:12px;
+    bottom:16px;
+    font-size:13px;
+  }
+}
+\n</style>
 </head>
 
 <body>
@@ -266,7 +384,7 @@ footer {
   <div class="nav-links">
     <a href="#layanan">Layanan</a>
     <a href="#harga">Harga</a>
-    <a href="#portfolio">Portofolio</a>
+    <a href="#portfolio">Portofolio</a>\n    <a href="#pemesanan">Pesan</a>
     <a href="#kontak">Kontak</a>
   </div>
 </nav>
@@ -397,7 +515,69 @@ footer {
   </details>
 </section>
 
-<section class="contact" id="kontak">
+
+<section id="pemesanan" class="order-section">
+  <h2 class="section-title">Pesan Website Anda</h2>
+  <p class="subtitle">
+    Isi formulir berikut. Pesanan akan langsung diteruskan ke WhatsApp kami.
+  </p>
+
+  <form class="order-box" id="orderForm">
+    <label for="nama">Nama Anda</label>
+    <input id="nama" type="text" placeholder="Masukkan nama"
+      maxlength="60" required>
+
+    <label for="bisnis">Nama Bisnis</label>
+    <input id="bisnis" type="text" placeholder="Nama usaha Anda"
+      maxlength="80" required>
+
+    <label for="paket">Pilih Paket</label>
+    <select id="paket" required>
+      <option value="">-- Pilih paket website --</option>
+      <option value="Basic - Rp100.000">Basic - Rp100.000</option>
+      <option value="Pro - Rp150.000">Pro - Rp150.000</option>
+      <option value="Premium - Rp200.000">Premium - Rp200.000</option>
+    </select>
+
+    <label for="kebutuhan">Kebutuhan Website</label>
+    <textarea id="kebutuhan"
+      placeholder="Ceritakan website yang ingin dibuat..."
+      maxlength="1000" required></textarea>
+
+    <button class="btn" type="submit">
+      Kirim Pesanan via WhatsApp ↗
+    </button>
+  </form>
+</section>
+
+<section id="proses">
+  <h2 class="section-title">Bagaimana Prosesnya?</h2>
+  <p class="subtitle">Empat langkah sederhana untuk memulai website Anda.</p>
+
+  <div class="grid">
+    <div class="card process-card">
+      <div class="symbol">📝</div>
+      <h3>01. Konsultasi</h3>
+      <p>Ceritakan kebutuhan website Anda.</p>
+    </div>
+    <div class="card process-card">
+      <div class="symbol">🎨</div>
+      <h3>02. Desain</h3>
+      <p>Kami menyiapkan konsep desain.</p>
+    </div>
+    <div class="card process-card">
+      <div class="symbol">💻</div>
+      <h3>03. Pengerjaan</h3>
+      <p>Website dibuat sesuai kesepakatan.</p>
+    </div>
+    <div class="card process-card">
+      <div class="symbol">🚀</div>
+      <h3>04. Penyerahan</h3>
+      <p>Website diperiksa dan diserahkan.</p>
+    </div>
+  </div>
+</section>
+\n<section class="contact" id="kontak">
   <h2 class="section-title">Siap Memulai Bisnis Digital?</h2>
   <p class="subtitle">
     Wujudkan website impian Anda bersama WASESO WEB STUDIO.
@@ -407,11 +587,46 @@ footer {
   </a>
 </section>
 
-<footer>
+
+<a class="wa-float"
+   href="https://wa.me/6283879827083?text=Halo%20WASESO%2C%20saya%20ingin%20konsultasi"
+   target="_blank" rel="noopener noreferrer">
+   ☎ WhatsApp
+</a>
+\n<footer>
   <strong>WASESO WEB STUDIO</strong><br>
   Jasa Pembuatan Website Profesional<br>
   © 2026 WASESO WEB STUDIO. All Rights Reserved.
 </footer>
 
-</body>
+
+<script>
+document.getElementById("orderForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const nama = document.getElementById("nama").value.trim();
+  const bisnis = document.getElementById("bisnis").value.trim();
+  const paket = document.getElementById("paket").value;
+  const kebutuhan = document.getElementById("kebutuhan").value.trim();
+
+  if (!nama || !bisnis || !paket || !kebutuhan) {
+    alert("Mohon lengkapi semua data.");
+    return;
+  }
+
+  const pesan =
+    "Halo WASESO WEB STUDIO! Saya ingin memesan website.\n\n" +
+    "Nama: " + nama + "\n" +
+    "Bisnis: " + bisnis + "\n" +
+    "Paket: " + paket + "\n" +
+    "Kebutuhan: " + kebutuhan;
+
+  window.open(
+    "https://wa.me/6283879827083?text=" + encodeURIComponent(pesan),
+    "_blank",
+    "noopener"
+  );
+});
+</script>
+\n</body>
 </html>
