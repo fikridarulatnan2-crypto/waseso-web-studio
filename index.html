@@ -1,102 +1,416 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WASESO WEB STUDIO</title>
+<meta name="theme-color" content="#090817">
+<meta name="description" content="WASESO WEB STUDIO - Jasa pembuatan website profesional, modern dan responsif.">
+<title>WASESO WEB STUDIO | Digital Agency</title>
+
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#090b18;
- color:white;
+:root {
+  --bg:#090817;
+  --panel:#151329;
+  --purple:#895cff;
+  --light:#b9a1ff;
+  --white:#fff;
+  --muted:#aaa7bd;
 }
-header{
- padding:22px;
- text-align:center;
- background:#11152b;
+
+* {
+  box-sizing:border-box;
+  scroll-behavior:smooth;
 }
-header h2{color:#a78bfa}
-.hero{
- text-align:center;
- padding:75px 20px;
- background:linear-gradient(135deg,#171044,#32166b,#090b18);
+
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--white);
 }
-.hero h1{font-size:35px}
-.hero p{color:#d1d5db;line-height:1.7}
-.btn{
- display:inline-block;
- padding:14px 22px;
- background:#8b5cf6;
- color:white;
- text-decoration:none;
- border-radius:9px;
- margin-top:15px;
+
+a {text-decoration:none;color:inherit}
+
+nav {
+  position:sticky;
+  top:0;
+  z-index:10;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:18px 7%;
+  background:#0d0b1bf2;
+  border-bottom:1px solid #29233f;
+  backdrop-filter:blur(15px);
 }
-section{padding:30px 20px;text-align:center}
-.card{
- background:#171a30;
- padding:22px;
- margin:15px auto;
- max-width:400px;
- border-radius:14px;
- border:1px solid #34345b;
+
+.logo {
+  font-size:19px;
+  font-weight:bold;
+  color:var(--light);
 }
-.price{color:#a78bfa;font-weight:bold}
-footer{
- text-align:center;
- padding:25px;
- color:#aaa;
+
+.nav-links {
+  display:flex;
+  gap:23px;
+  font-size:14px;
+  color:#ddd;
+}
+
+.nav-links a:hover {color:var(--light)}
+
+.hero {
+  min-height:570px;
+  padding:115px 20px 100px;
+  text-align:center;
+  background:
+    radial-gradient(ellipse at 50% 20%,#5125a7 0%,transparent 65%),
+    linear-gradient(140deg,#17102e,#090817 80%);
+}
+
+.tag {
+  display:inline-block;
+  padding:9px 16px;
+  border:1px solid #7854bd;
+  border-radius:30px;
+  color:#d2c1ff;
+  font-size:13px;
+}
+
+.hero h1 {
+  max-width:850px;
+  margin:25px auto;
+  font-size:clamp(36px,7vw,65px);
+  line-height:1.12;
+}
+
+.gradient {
+  background:linear-gradient(90deg,#a78bfa,#e2d5ff);
+  -webkit-background-clip:text;
+  color:transparent;
+}
+
+.hero p {
+  max-width:650px;
+  margin:20px auto;
+  color:#c2bfd0;
+  font-size:17px;
+  line-height:1.8;
+}
+
+.btn {
+  display:inline-block;
+  padding:15px 25px;
+  margin:12px 6px;
+  border-radius:10px;
+  background:linear-gradient(120deg,#9b70ff,#7040d9);
+  color:white;
+  font-weight:bold;
+  transition:.3s;
+}
+
+.btn:hover {
+  transform:translateY(-4px);
+  box-shadow:0 10px 30px #7948e866;
+}
+
+.btn-outline {
+  background:transparent;
+  border:1px solid #8465c7;
+}
+
+section {
+  padding:80px 7%;
+  text-align:center;
+}
+
+.section-title {
+  font-size:34px;
+  margin-bottom:12px;
+}
+
+.subtitle {
+  color:var(--muted);
+  line-height:1.7;
+  margin-bottom:40px;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:22px;
+  max-width:1100px;
+  margin:auto;
+}
+
+.card {
+  padding:30px 23px;
+  background:linear-gradient(145deg,#1b1935,#111020);
+  border:1px solid #343052;
+  border-radius:18px;
+  text-align:left;
+  transition:.3s;
+}
+
+.card:hover {
+  transform:translateY(-7px);
+  border-color:var(--purple);
+}
+
+.card .symbol {
+  font-size:32px;
+}
+
+.card h3 {font-size:21px}
+
+.card p {
+  color:var(--muted);
+  line-height:1.7;
+}
+
+.price {
+  color:var(--light);
+  font-size:23px;
+  font-weight:bold;
+  margin:20px 0;
+}
+
+.features {
+  padding:0;
+  list-style:none;
+  color:#d0ccdd;
+  line-height:2.2;
+  font-size:14px;
+}
+
+.features li::before {
+  content:"✓ ";
+  color:#a78bfa;
+}
+
+.portfolio {
+  min-height:150px;
+  padding:25px;
+  border-radius:14px;
+  background:linear-gradient(135deg,#332065,#161329);
+  border:1px solid #49366c;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+
+.portfolio h3 {font-size:21px}
+
+.portfolio p {
+  color:#c4b7e8;
+  font-size:14px;
+}
+
+.faq {
+  max-width:750px;
+  margin:15px auto;
+  padding:20px;
+  text-align:left;
+  background:var(--panel);
+  border:1px solid #302b4a;
+  border-radius:12px;
+}
+
+.faq summary {
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.faq p {
+  color:var(--muted);
+  line-height:1.7;
+}
+
+.contact {
+  background:linear-gradient(135deg,#211344,#0e0b1e);
+}
+
+footer {
+  padding:30px 15px;
+  text-align:center;
+  color:#89869a;
+  border-top:1px solid #27233a;
+  font-size:13px;
+  line-height:1.8;
+}
+
+.reveal {
+  animation:appear .8s ease both;
+}
+
+@keyframes appear {
+  from {opacity:0;transform:translateY(20px)}
+  to {opacity:1;transform:translateY(0)}
+}
+
+@media(max-width:600px) {
+  nav {padding:16px 5%}
+  .logo {font-size:16px}
+  .nav-links {gap:11px;font-size:12px}
+  .hero {padding:90px 20px}
+  section {padding:65px 6%}
+  .section-title {font-size:28px}
 }
 </style>
 </head>
+
 <body>
 
-<header>
-<h2>WASESO WEB STUDIO</h2>
-<p>Jasa Pembuatan Website Profesional</p>
-</header>
+<nav>
+  <div class="logo">WASESO.</div>
+  <div class="nav-links">
+    <a href="#layanan">Layanan</a>
+    <a href="#harga">Harga</a>
+    <a href="#portfolio">Portofolio</a>
+    <a href="#kontak">Kontak</a>
+  </div>
+</nav>
 
-<div class="hero">
-<h1>Bangun Bisnis Digital Anda</h1>
-<p>Kami membantu usaha Anda tampil lebih profesional melalui website modern dan responsif.</p>
-<a class="btn" href="#layanan">Lihat Layanan</a>
+<div class="hero reveal">
+  <span class="tag">✦ DIGITAL WEB STUDIO</span>
+  <h1>Bangun Bisnis Digital <span class="gradient">Lebih Profesional</span></h1>
+  <p>
+    Kami membantu usaha Anda berkembang melalui
+    website modern, elegan, responsif dan sesuai
+    kebutuhan bisnis.
+  </p>
+  <a class="btn" href="#layanan">Jelajahi Layanan ↗</a>
+  <a class="btn btn-outline"
+     href="https://wa.me/6283879827083?text=Halo%20WASESO%20WEB%20STUDIO">
+     Konsultasi Gratis
+  </a>
 </div>
 
 <section id="layanan">
-<h2>Layanan Kami</h2>
+  <h2 class="section-title">Layanan Kami</h2>
+  <p class="subtitle">Solusi website untuk kebutuhan digital bisnis Anda.</p>
 
-<div class="card">
-<h3>Website Profil</h3>
-<p>Website untuk memperkenalkan usaha Anda.</p>
-<p class="price">Mulai Rp100.000</p>
-</div>
+  <div class="grid">
+    <div class="card">
+      <div class="symbol">🌐</div>
+      <h3>Website Profil</h3>
+      <p>Perkenalkan bisnis, identitas dan layanan Anda secara profesional.</p>
+      <div class="price">Rp100.000</div>
+    </div>
 
-<div class="card">
-<h3>Website Katalog</h3>
-<p>Tampilkan produk dan daftar harga.</p>
-<p class="price">Mulai Rp150.000</p>
-</div>
+    <div class="card">
+      <div class="symbol">🛍️</div>
+      <h3>Website Katalog</h3>
+      <p>Tampilkan produk, foto, informasi dan daftar harga dengan rapi.</p>
+      <div class="price">Rp150.000</div>
+    </div>
 
-<div class="card">
-<h3>Website Toko Online</h3>
-<p>Website katalog dengan fitur pemesanan.</p>
-<p class="price">Mulai Rp200.000</p>
-</div>
+    <div class="card">
+      <div class="symbol">🚀</div>
+      <h3>Website Toko Online</h3>
+      <p>Halaman katalog produk dengan fitur pemesanan melalui WhatsApp.</p>
+      <div class="price">Rp200.000</div>
+    </div>
+  </div>
 </section>
 
-<section>
-<h2>Hubungi Kami</h2>
-<p>Ingin memiliki website sendiri?</p>
-<a class="btn" href="https://wa.me/6283879827083">
-Hubungi WhatsApp
-</a>
+<section id="harga">
+  <h2 class="section-title">Paket Website</h2>
+  <p class="subtitle">Pilih paket sesuai kebutuhan bisnis Anda.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Basic</h3>
+      <div class="price">Rp100.000</div>
+      <ul class="features">
+        <li>Website profil sederhana</li>
+        <li>Desain responsif</li>
+        <li>Informasi bisnis</li>
+        <li>Kontak WhatsApp</li>
+      </ul>
+      <a class="btn" href="https://wa.me/6283879827083?text=Saya%20tertarik%20paket%20Basic">Pesan Basic</a>
+    </div>
+
+    <div class="card">
+      <h3>Pro</h3>
+      <div class="price">Rp150.000</div>
+      <ul class="features">
+        <li>Website katalog produk</li>
+        <li>Desain modern</li>
+        <li>Daftar produk</li>
+        <li>Kontak WhatsApp</li>
+      </ul>
+      <a class="btn" href="https://wa.me/6283879827083?text=Saya%20tertarik%20paket%20Pro">Pesan Pro</a>
+    </div>
+
+    <div class="card">
+      <h3>Premium</h3>
+      <div class="price">Rp200.000</div>
+      <ul class="features">
+        <li>Website katalog dan pemesanan</li>
+        <li>Desain responsif</li>
+        <li>Informasi produk</li>
+        <li>Pemesanan WhatsApp</li>
+      </ul>
+      <a class="btn" href="https://wa.me/6283879827083?text=Saya%20tertarik%20paket%20Premium">Pesan Premium</a>
+    </div>
+  </div>
+  <p class="subtitle">Harga awal. Biaya tambahan dan kebutuhan khusus dikonfirmasi sebelum pengerjaan.</p>
+</section>
+
+<section id="portfolio">
+  <h2 class="section-title">Contoh Konsep Website</h2>
+  <p class="subtitle">Inspirasi tampilan website yang dapat dikembangkan.</p>
+
+  <div class="grid">
+    <div class="portfolio">
+      <h3>01. Business Website</h3>
+      <p>Konsep website profil perusahaan.</p>
+    </div>
+    <div class="portfolio">
+      <h3>02. Product Catalog</h3>
+      <p>Konsep katalog produk digital.</p>
+    </div>
+    <div class="portfolio">
+      <h3>03. Online Store</h3>
+      <p>Konsep halaman toko online.</p>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <h2 class="section-title">Pertanyaan Umum</h2>
+
+  <details class="faq">
+    <summary>Apakah website bisa dibuka melalui HP?</summary>
+    <p>Ya. Website dibuat responsif agar nyaman dibuka melalui HP, tablet dan komputer.</p>
+  </details>
+
+  <details class="faq">
+    <summary>Bagaimana cara memesan?</summary>
+    <p>Hubungi kami melalui WhatsApp dan jelaskan website yang ingin dibuat.</p>
+  </details>
+
+  <details class="faq">
+    <summary>Apakah bisa meminta desain khusus?</summary>
+    <p>Bisa. Sampaikan kebutuhan dan referensi desain saat konsultasi.</p>
+  </details>
+</section>
+
+<section class="contact" id="kontak">
+  <h2 class="section-title">Siap Memulai Bisnis Digital?</h2>
+  <p class="subtitle">
+    Wujudkan website impian Anda bersama WASESO WEB STUDIO.
+  </p>
+  <a class="btn" href="https://wa.me/6283879827083?text=Halo%20WASESO%2C%20saya%20ingin%20membuat%20website">
+    Hubungi Kami via WhatsApp ↗
+  </a>
 </section>
 
 <footer>
-© 2026 WASESO WEB STUDIO
+  <strong>WASESO WEB STUDIO</strong><br>
+  Jasa Pembuatan Website Profesional<br>
+  © 2026 WASESO WEB STUDIO. All Rights Reserved.
 </footer>
 
 </body>
