@@ -112,20 +112,36 @@ function showDashboard(show){
 }
 
 async function checkAdmin(){
-  const {data, error} = await supabaseClient.auth.getUser();
-  if(error || !data.user) {
+  try {
+    const {data, error} = await supabaseClient.auth.getUser();
+
+    if(error){
+      showDashboard(false);
+      message($("loginMessage"), "Gagal memeriksa sesi: " + error.message);
+      return false;
+    }
+
+    if(!data.user){
+      showDashboard(false);
+      message($("loginMessage"), "Sesi login tidak ditemukan. Silakan coba login kembali.");
+      return false;
+    }
+
+    if(data.user.id !== ADMIN_UID){
+      await supabaseClient.auth.signOut();
+      showDashboard(false);
+      message($("loginMessage"), "Akun ini tidak memiliki akses admin.");
+      return false;
+    }
+
+    showDashboard(true);
+    await loadOrders();
+    return true;
+  } catch(error) {
     showDashboard(false);
+    message($("loginMessage"), "Terjadi kesalahan: " + error.message);
     return false;
   }
-  if(data.user.id !== ADMIN_UID){
-    await supabaseClient.auth.signOut();
-    showDashboard(false);
-    message($("loginMessage"), "Akun ini tidak memiliki akses admin.");
-    return false;
-  }
-  showDashboard(true);
-  await loadOrders();
-  return true;
 }
 
 $("loginForm").addEventListener("submit", async event => {
