@@ -23,6 +23,9 @@ button:disabled{opacity:.5;cursor:wait}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
 .stat strong{display:block;font-size:27px;color:#c5a5ff;margin-top:8px}
 .orders{display:grid;gap:13px;margin-top:16px}
+.tools{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-top:18px}
+.tools input,.tools select{width:100%;background:#0e0e1d;color:white;margin:0}
+@media(max-width:600px){.tools{grid-template-columns:1fr}}
 .order{background:#151528;border:1px solid #30264b;border-radius:13px;padding:17px}
 .order-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .order p{margin:8px 0;line-height:1.5;overflow-wrap:anywhere}
@@ -74,6 +77,16 @@ button:disabled{opacity:.5;cursor:wait}
         </div>
         <button id="refreshButton">Muat ulang</button>
       </div>
+      <div class="tools">
+        <input id="searchInput" type="search" placeholder="Cari nama pelanggan atau bisnis...">
+        <select id="statusFilter">
+          <option value="">Semua status</option>
+          <option value="Baru">Baru</option>
+          <option value="Diproses">Diproses</option>
+          <option value="Selesai">Selesai</option>
+          <option value="Dibatalkan">Dibatalkan</option>
+        </select>
+      </div>
       <p id="loadMessage" class="muted"></p>
       <div id="orders" class="orders"></div>
     </div>
@@ -85,7 +98,7 @@ const SUPABASE_URL = "https://glvhwnjzulkpwzvfhrse.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Fv8D0vW_zQ9JdWfmJDXL5A_KGrljjNM";
 const ADMIN_UID = "af373ffb-44da-4e57-ae59-1af1ac0a6a34";
 
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 
 function message(element, text, type="error"){
@@ -99,20 +112,36 @@ function showDashboard(show){
 }
 
 async function checkAdmin(){
-  const {data, error} = await supabase.auth.getUser();
-  if(error || !data.user) {
+  try {
+    const {data, error} = await supabaseClient.auth.getUser();
+
+    if(error){
+      showDashboard(false);
+      message($("loginMessage"), "Gagal memeriksa sesi: " + error.message);
+      return false;
+    }
+
+    if(!data.user){
+      showDashboard(false);
+      message($("loginMessage"), "Sesi login tidak ditemukan. Silakan coba login kembali.");
+      return false;
+    }
+
+    if(data.user.id !== ADMIN_UID){
+      await supabaseClient.auth.signOut();
+      showDashboard(false);
+      message($("loginMessage"), "Akun ini tidak memiliki akses admin.");
+      return false;
+    }
+
+    showDashboard(true);
+    await loadOrders();
+    return true;
+  } catch(error) {
     showDashboard(false);
+    message($("loginMessage"), "Terjadi kesalahan: " + error.message);
     return false;
   }
-  if(data.user.id !== ADMIN_UID){
-    await supabase.auth.signOut();
-    showDashboard(false);
-    message($("loginMessage"), "Akun ini tidak memiliki akses admin.");
-    return false;
-  }
-  showDashboard(true);
-  await loadOrders();
-  return true;
 }
 
 $("loginForm").addEventListener("submit", async event => {
@@ -122,7 +151,7 @@ $("loginForm").addEventListener("submit", async event => {
   button.textContent = "Memeriksa...";
   message($("loginMessage"), "");
 
-  const {error} = await supabase.auth.signInWithPassword({
+  const {error} = await supabaseClient.auth.signInWithPassword({
     email: $("email").value.trim(),
     password: $("password").value
   });
@@ -139,12 +168,14 @@ $("loginForm").addEventListener("submit", async event => {
 });
 
 $("logoutButton").addEventListener("click", async () => {
-  await supabase.auth.signOut();
+  await supabaseClient.auth.signOut();
   showDashboard(false);
   message($("loginMessage"), "Kamu sudah keluar.", "success");
 });
 
 $("refreshButton").addEventListener("click", loadOrders);
+$("searchInput").addEventListener("input", loadOrders);
+$("statusFilter").addEventListener("change", loadOrders);
 
 function addText(parent, tag, value, className=""){
   const element = document.createElement(tag);
@@ -159,7 +190,7 @@ async function loadOrders(){
   area.replaceChildren();
   $("loadMessage").textContent = "Memuat pesanan...";
 
-  const {data, error} = await supabase
+  const {data, error} = await supabaseClient
     .from("pesanan_website")
     .select("id,nama,bisnis,paket,kebutuhan,status,created_at")
     .order("created_at", {ascending:false});
@@ -177,7 +208,24 @@ async function loadOrders(){
 
   if(!orders.length) return;
 
-  for(const order of orders){
+  const query = $("searchInput").value.trim().toLowerCase();
+  const selectedStatus = $("statusFilter").value;
+  const visibleOrders = orders.filter(order => {
+    const matchesSearch =
+      (order.nama || "").toLowerCase().includes(query) ||
+      (order.bisnis || "").toLowerCase().includes(query);
+    const matchesStatus = !selectedStatus || order.status === selectedStatus;
+    return matchesSearch && matchesStatus;
+  });
+
+  if(!visibleOrders.length){
+    $("loadMessage").textContent = "Tidak ada pesanan yang cocok.";
+    return;
+  }
+
+  $("loadMessage").textContent = `${visibleOrders.length} pesanan ditampilkan.`;
+
+  for(const order of visibleOrders){
     const card = document.createElement("article");
     card.className = "order";
 
@@ -209,7 +257,7 @@ async function loadOrders(){
     save.addEventListener("click", async () => {
       save.disabled = true;
       save.textContent = "Menyimpan...";
-      const {error} = await supabase
+      const {error} = await supabaseClient
         .from("pesanan_website")
         .update({status:select.value})
         .eq("id", order.id);
