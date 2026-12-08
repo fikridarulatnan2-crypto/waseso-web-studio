@@ -98,7 +98,13 @@ const SUPABASE_URL = "https://glvhwnjzulkpwzvfhrse.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Fv8D0vW_zQ9JdWfmJDXL5A_KGrljjNM";
 const ADMIN_UID = "af373ffb-44da-4e57-ae59-1af1ac0a6a34";
 
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true
+  }
+});
 const $ = id => document.getElementById(id);
 
 function message(element, text, type="error"){
